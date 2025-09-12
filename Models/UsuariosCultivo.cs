@@ -6,25 +6,26 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Proyecto.Models;
 
-[Table("area")]
+[Table("usuarios_cultivos")]
+[Index("IdCultivo", Name = "id_cultivo")]
 [Index("IdUsuario", Name = "id_usuario")]
-public partial class Area
+public partial class UsuariosCultivo
 {
     [Key]
     [Column("id", TypeName = "int(11)")]
     public int Id { get; set; }
 
-    [Column("nombre")]
-    [StringLength(50)]
-    public string Nombre { get; set; } = null!;
-
     [Column("id_usuario", TypeName = "int(11)")]
     public int IdUsuario { get; set; }
 
-    [InverseProperty("IdAreaNavigation")]
-    public virtual ICollection<Empleado> Empleados { get; set; } = new List<Empleado>();
+    [Column("id_cultivo", TypeName = "int(11)")]
+    public int IdCultivo { get; set; }
+
+    [ForeignKey("IdCultivo")]
+    [InverseProperty("UsuariosCultivos")]
+    public virtual Cultivo IdCultivoNavigation { get; set; } = null!;
 
     [ForeignKey("IdUsuario")]
-    [InverseProperty("Areas")]
+    [InverseProperty("UsuariosCultivos")]
     public virtual Usuario IdUsuarioNavigation { get; set; } = null!;
 }

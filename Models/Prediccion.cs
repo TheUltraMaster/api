@@ -28,9 +28,6 @@ public partial class Prediccion
     [Column("id_etapa", TypeName = "int(11)")]
     public int IdEtapa { get; set; }
 
-    [Column("fecha_commit", TypeName = "datetime")]
-    public DateTime FechaCommit { get; set; }
-
     [ForeignKey("IdCultvio")]
     [InverseProperty("Prediccions")]
     public virtual Cultivo IdCultvioNavigation { get; set; } = null!;

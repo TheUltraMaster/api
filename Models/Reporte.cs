@@ -6,43 +6,28 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Proyecto.Models;
 
-[Table("reporte")]
-[Index("IdCausa", Name = "id_causa")]
-[Index("IdEmpleado", Name = "idx_reporte_empleado")]
-[Index("IdEquipo", Name = "idx_reporte_equipo")]
+[Table("Reporte")]
+[Index("IdTratamientoCultivo", Name = "id_tratamiento_cultivo")]
 public partial class Reporte
 {
     [Key]
     [Column("id", TypeName = "int(11)")]
     public int Id { get; set; }
 
-    [Column("observacion", TypeName = "text")]
+    [Column("positivo")]
+    public bool Positivo { get; set; }
+
+    [Column("observacion")]
+    [StringLength(300)]
     public string? Observacion { get; set; }
 
-    [Column("id_causa", TypeName = "int(11)")]
-    public int IdCausa { get; set; }
-
-    [Column("id_equipo", TypeName = "int(11)")]
-    public int IdEquipo { get; set; }
-
-    [Column("id_empleado", TypeName = "int(11)")]
-    public int IdEmpleado { get; set; }
+    [Column("id_tratamiento_cultivo", TypeName = "int(11)")]
+    public int IdTratamientoCultivo { get; set; }
 
     [Column("fecha_commit", TypeName = "datetime")]
-    public DateTime? FechaCommit { get; set; }
+    public DateTime FechaCommit { get; set; }
 
-    [ForeignKey("IdCausa")]
+    [ForeignKey("IdTratamientoCultivo")]
     [InverseProperty("Reportes")]
-    public virtual Causa IdCausaNavigation { get; set; } = null!;
-
-    [ForeignKey("IdEmpleado")]
-    [InverseProperty("Reportes")]
-    public virtual Empleado IdEmpleadoNavigation { get; set; } = null!;
-
-    [ForeignKey("IdEquipo")]
-    [InverseProperty("Reportes")]
-    public virtual Equipo IdEquipoNavigation { get; set; } = null!;
-
-    [InverseProperty("IdReporteNavigation")]
-    public virtual ICollection<Imagen> Imagens { get; set; } = new List<Imagen>();
+    public virtual Tratamiento IdTratamientoCultivoNavigation { get; set; } = null!;
 }

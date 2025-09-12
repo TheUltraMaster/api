@@ -6,34 +6,26 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Proyecto.Models;
 
-[Table("usuario")]
-[Index("Usuario1", Name = "usuario", IsUnique = true)]
 public partial class Usuario
 {
     [Key]
     [Column("id", TypeName = "int(11)")]
     public int Id { get; set; }
 
-    [Column("usuario")]
+    [Column("username")]
     [StringLength(50)]
-    public string Usuario1 { get; set; } = null!;
-
-    [Column("is_admin")]
-    public bool IsAdmin { get; set; }
+    public string Username { get; set; } = null!;
 
     [Column("password")]
-    [StringLength(100)]
+    [StringLength(300)]
     public string Password { get; set; } = null!;
 
-    [Column("fecha_commit", TypeName = "datetime")]
-    public DateTime? FechaCommit { get; set; }
+    [Column("isadmin")]
+    public bool? Isadmin { get; set; }
 
-    [Column("activo", TypeName = "bit(1)")]
-    public ulong Activo { get; set; }
-
-    [InverseProperty("IdUsuarioNavigation")]
-    public virtual ICollection<Area> Areas { get; set; } = new List<Area>();
+    [InverseProperty("Usuario")]
+    public virtual ICollection<Agronomo> Agronomos { get; set; } = new List<Agronomo>();
 
     [InverseProperty("IdUsuarioNavigation")]
-    public virtual Empleado? Empleado { get; set; }
+    public virtual ICollection<UsuariosCultivo> UsuariosCultivos { get; set; } = new List<UsuariosCultivo>();
 }

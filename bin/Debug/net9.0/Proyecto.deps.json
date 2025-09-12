@@ -13,7 +13,8 @@
           "Microsoft.EntityFrameworkCore.Tools": "9.0.9",
           "Minio": "6.0.5",
           "MudBlazor": "8.12.0",
-          "MySql.EntityFrameworkCore": "9.0.6"
+          "MySql.EntityFrameworkCore": "9.0.6",
+          "dotenv.net": "4.0.0"
         },
         "runtime": {
           "Proyecto.dll": {}
@@ -40,6 +41,14 @@
           "lib/net8.0/CommunityToolkit.HighPerformance.dll": {
             "assemblyVersion": "8.4.0.0",
             "fileVersion": "8.4.0.1"
+          }
+        }
+      },
+      "dotenv.net/4.0.0": {
+        "runtime": {
+          "lib/netstandard2.1/dotenv.net.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
           }
         }
       },
@@ -992,6 +1001,13 @@
       "sha512": "sha512-flxspiBs0G/0GMp7IK2J2ijV9bTG6hEwFc/z6ekHqB6nwRJ4Ry2yLdx+TkbCUYFCl4XhABkAwomeKbT6zM2Zlg==",
       "path": "communitytoolkit.highperformance/8.4.0",
       "hashPath": "communitytoolkit.highperformance.8.4.0.nupkg.sha512"
+    },
+    "dotenv.net/4.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-SM8Qp6L/E3tsLKDFkV23M8WHyp5l1YqsXkylQDjQjV02Z2tUL3J6j1gV0gMs4L6YtoSB7jZPw2dnDdnpEXnpNQ==",
+      "path": "dotenv.net/4.0.0",
+      "hashPath": "dotenv.net.4.0.0.nupkg.sha512"
     },
     "Google.Protobuf/3.30.0": {
       "type": "package",

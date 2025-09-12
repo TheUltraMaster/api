@@ -48,4 +48,7 @@ public partial class Cultivo
 
     [InverseProperty("IdCultivoNavigation")]
     public virtual ICollection<TratamientosCultivo> TratamientosCultivos { get; set; } = new List<TratamientosCultivo>();
+
+    [InverseProperty("IdCultivoNavigation")]
+    public virtual ICollection<UsuariosCultivo> UsuariosCultivos { get; set; } = new List<UsuariosCultivo>();
 }
