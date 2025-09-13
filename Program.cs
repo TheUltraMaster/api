@@ -1,6 +1,8 @@
+using Bucket;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using Minio;
 using MudBlazor.Services;
 using Proyecto;
 using Proyecto.Components;
@@ -46,7 +48,32 @@ builder.Services.AddAuthorizationBuilder()
 
 
 builder.Services.AddHttpContextAccessor();
-    
+
+
+
+string direccion = "138.197.199.155";
+int puerto = 9000;
+bool ssl = false;
+
+builder.Services.AddMinio(configureClient => configureClient
+    .WithEndpoint(direccion, puerto)
+    .WithCredentials("minioadmin", "minioadmin")
+    .WithSSL(ssl));
+
+// 🔥 Inyectar nuestro servicio MinioService
+builder.Services.AddScoped<IMinioService>(sp =>
+{
+    var minioClient = sp.GetRequiredService<IMinioClient>();
+    return new MinioService(minioClient, direccion, puerto, ssl);
+});
+
+
+
+
+
+
+
+
 
 var app = builder.Build();
 

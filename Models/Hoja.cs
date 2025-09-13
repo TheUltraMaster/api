@@ -34,6 +34,12 @@ public partial class Hoja
     [Column("url", TypeName = "text")]
     public string? Url { get; set; }
 
+    [Column("anchopx", TypeName = "int(11)")]
+    public int Anchopx { get; set; }
+
+    [Column("altopx", TypeName = "int(11)")]
+    public int Altopx { get; set; }
+
     [ForeignKey("IdEnfermedad")]
     [InverseProperty("Hojas")]
     public virtual Enfermedad IdEnfermedadNavigation { get; set; } = null!;
