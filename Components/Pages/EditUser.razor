@@ -1,10 +1,13 @@
 @page "/users/edit/{id:int}"
+@using Microsoft.AspNetCore.Authorization
 @using Proyecto.Models
 @using Proyecto.Services
 @using System.ComponentModel.DataAnnotations
 @inject IUserService UserService
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+@attribute [Authorize]
+
 
 <PageTitle>Editar Usuario</PageTitle>
 

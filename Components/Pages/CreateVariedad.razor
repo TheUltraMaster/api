@@ -1,10 +1,12 @@
 @page "/variedades/create"
+@using Microsoft.AspNetCore.Authorization
 @using Proyecto.Models
 @using Proyecto.Data
 @using System.ComponentModel.DataAnnotations
 @inject ProyectoContext Context
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+@attribute [Authorize]
 
 <PageTitle>Crear Variedad de Tomate</PageTitle>
 

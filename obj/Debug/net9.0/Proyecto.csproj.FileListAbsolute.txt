@@ -161,3 +161,11 @@
 /home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/System.Reactive.dll
 /home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/dotenv.net.dll
 /home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/Riok.Mapperly.Abstractions.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/ClosedXML.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/CsvHelper.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/DocumentFormat.OpenXml.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/ExcelNumberFormat.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/Irony.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/SixLabors.Fonts.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/System.IO.Packaging.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/XLParser.dll

@@ -1,9 +1,14 @@
 @page "/users"
+
+@using Microsoft.AspNetCore.Authorization
 @using Proyecto.Models
 @using Proyecto.Services
 @inject IUserService UserService
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+
+@attribute [Authorize]
+
 
 <PageTitle>Usuarios</PageTitle>
 

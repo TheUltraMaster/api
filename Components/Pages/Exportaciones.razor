@@ -1,0 +1,172 @@
+@page "/exportaciones"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using Proyecto.Services
+@using MudBlazor
+@inject IExportService ExportService
+@inject IJSRuntime JSRuntime
+@inject ISnackbar Snackbar
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+
+
+<PageTitle>Exportaciones</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudPaper Class="pa-4">
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.h4" GutterBottom="true">
+                    <MudIcon Icon="Icons.Material.Filled.FileDownload" Class="mr-3" />
+                    Exportación de Datos de Hojas
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Exporte todos los datos de las hojas analizadas (excluye URL de imagen y fecha) en formato Excel (.xlsx) o CSV.
+                </MudText>
+            </MudItem>
+
+            <MudItem xs="12" md="6">
+                <MudCard>
+                    <MudCardContent>
+                        <MudText Typo="Typo.h6" Class="mb-3">
+                            <MudIcon Icon="Icons.Custom.FileFormats.FileExcel" Color="Color.Success" Class="mr-2" />
+                            Exportar a Excel
+                        </MudText>
+                        <MudText Typo="Typo.body2" Class="mb-3">
+                            Descargue los datos en formato Excel (.xlsx) con formato y columnas organizadas.
+                        </MudText>
+                        <MudButton Variant="Variant.Filled"
+                                  Color="Color.Success"
+                                  StartIcon="Icons.Custom.FileFormats.FileExcel"
+                                  OnClick="ExportToExcel"
+                                  Disabled="@_isExporting"
+                                  FullWidth="true">
+                            @if (_isExporting && _exportType == "excel")
+                            {
+                                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                                <span>Exportando...</span>
+                            }
+                            else
+                            {
+                                <span>Descargar Excel</span>
+                            }
+                        </MudButton>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" md="6">
+                <MudCard>
+                    <MudCardContent>
+                        <MudText Typo="Typo.h6" Class="mb-3">
+                            <MudIcon Icon="Icons.Material.Filled.TableChart" Color="Color.Primary" Class="mr-2" />
+                            Exportar a CSV
+                        </MudText>
+                        <MudText Typo="Typo.body2" Class="mb-3">
+                            Descargue los datos en formato CSV para procesamiento con otras herramientas.
+                        </MudText>
+                        <MudButton Variant="Variant.Filled"
+                                  Color="Color.Primary"
+                                  StartIcon="Icons.Material.Filled.TableChart"
+                                  OnClick="ExportToCsv"
+                                  Disabled="@_isExporting"
+                                  FullWidth="true">
+                            @if (_isExporting && _exportType == "csv")
+                            {
+                                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                                <span>Exportando...</span>
+                            }
+                            else
+                            {
+                                <span>Descargar CSV</span>
+                            }
+                        </MudButton>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12">
+                <MudCard>
+                    <MudCardContent>
+                        <MudText Typo="Typo.h6" Class="mb-3">
+                            <MudIcon Icon="Icons.Material.Filled.Info" Color="Color.Info" Class="mr-2" />
+                            Información sobre los datos exportados
+                        </MudText>
+                        <MudList T="string">
+                            <MudListItem T="string" Icon="Icons.Material.Filled.Check" Text="ID de la hoja" />
+                            <MudListItem T="string" Icon="Icons.Material.Filled.Check" Text="Valores de confianza, luminosidad" />
+                            <MudListItem T="string" Icon="Icons.Material.Filled.Check" Text="Valores RGB (Rojo, Verde, Azul)" />
+                            <MudListItem T="string" Icon="Icons.Material.Filled.Check" Text="Información de la enfermedad asociada" />
+                            <MudListItem T="string" Icon="Icons.Material.Filled.Close" IconColor="Color.Error" Text="URL de la imagen (excluida)" />
+                            <MudListItem T="string" Icon="Icons.Material.Filled.Close" IconColor="Color.Error" Text="Fecha de creación (excluida)" />
+                        </MudList>
+                    </MudCardContent>
+                </MudCard>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private bool _isExporting = false;
+    private string _exportType = "";
+
+    private async Task ExportToExcel()
+    {
+        try
+        {
+            _isExporting = true;
+            _exportType = "excel";
+            StateHasChanged();
+
+            var fileBytes = await ExportService.ExportHojasToExcelAsync();
+            var fileName = $"hojas_export_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xlsx";
+
+            await DownloadFileFromStream(fileBytes, fileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            Snackbar.Add("Archivo Excel descargado exitosamente", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al exportar a Excel: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isExporting = false;
+            _exportType = "";
+            StateHasChanged();
+        }
+    }
+
+    private async Task ExportToCsv()
+    {
+        try
+        {
+            _isExporting = true;
+            _exportType = "csv";
+            StateHasChanged();
+
+            var fileBytes = await ExportService.ExportHojasToCsvAsync();
+            var fileName = $"hojas_export_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.csv";
+
+            await DownloadFileFromStream(fileBytes, fileName, "text/csv");
+            Snackbar.Add("Archivo CSV descargado exitosamente", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al exportar a CSV: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isExporting = false;
+            _exportType = "";
+            StateHasChanged();
+        }
+    }
+
+    private async Task DownloadFileFromStream(byte[] fileBytes, string fileName, string contentType)
+    {
+        var base64 = Convert.ToBase64String(fileBytes);
+        await JSRuntime.InvokeVoidAsync("downloadFileFromStream", fileName, contentType, base64);
+    }
+}

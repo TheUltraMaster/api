@@ -1,9 +1,9 @@
-﻿
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@inject HttpClient HttpClient
+@inject NavigationManager Navigation
+
 <MudNavMenu>
     <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
-    <MudNavLink Href="counter" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Add">Counter</MudNavLink>
-    
-    <MudNavLink Href="weather" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.List">Weather</MudNavLink>
     
     <MudNavLink Href="users" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.People">Usuarios</MudNavLink>
     
@@ -15,6 +15,32 @@
 
     <MudNavLink Href="predicciones" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Psychology">Predicciones</MudNavLink>
 
+    <MudNavLink Href="exportaciones" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.FileDownload">Exportaciones</MudNavLink>
+
+
+
+<AuthorizeView>
+    <Authorized>
+
+
+          <MudDivider />
+            
+            <MudNavGroup Text="Usuario" Icon="@Icons.Material.Filled.Person" Expanded="false">
+                <MudNavLink Icon="@Icons.Material.Filled.AccountCircle">
+                    @($"{context.User.Identity?.Name}")
+                </MudNavLink>
+                <div class="nav-item px-3">
+                    <form method="post" action="/api/auth/logout">
+                        <button type="submit" class="nav-link btn btn-link text-start">
+                            <MudIcon Icon="@Icons.Material.Filled.Logout" /> Logout
+                        </button>
+                    </form>
+                </div>
+            </MudNavGroup>
+    </Authorized>
+  
+</AuthorizeView>
 </MudNavMenu>
+
 
 

@@ -1,9 +1,12 @@
 @page "/variedades"
+@using Microsoft.AspNetCore.Authorization
 @using Proyecto.Models
 @using Proyecto.Data
 @inject ProyectoContext Context
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+@attribute [Authorize]
+
 
 <PageTitle>Variedades de Tomate</PageTitle>
 

@@ -1,4 +1,5 @@
 @page "/cultivos/create"
+@using Microsoft.AspNetCore.Authorization
 @using Microsoft.EntityFrameworkCore
 @using Proyecto.Models
 @using Proyecto.Data
@@ -6,6 +7,7 @@
 @inject ProyectoContext Context
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+@attribute [Authorize]
 
 <PageTitle>Crear Cultivo</PageTitle>
 

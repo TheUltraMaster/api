@@ -1,10 +1,12 @@
 @page "/cultivos/{id:int}/assign-users"
+@using Microsoft.AspNetCore.Authorization
 @using Microsoft.EntityFrameworkCore
 @using Proyecto.Models
 @using Proyecto.Data
 @inject ProyectoContext Context
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+@attribute [Authorize]
 
 <PageTitle>Asignar Usuarios al Cultivo</PageTitle>
 

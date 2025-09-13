@@ -57,12 +57,34 @@ public class UserService : IUserService
     public async Task<bool> UsernameExistsAsync(string username, int? excludeId = null)
     {
         var query = _context.Usuarios.Where(u => u.Username == username);
-        
+
         if (excludeId.HasValue)
         {
             query = query.Where(u => u.Id != excludeId.Value);
         }
-        
+
         return await query.AnyAsync();
+    }
+
+    public async Task<Usuario?> AuthenticateAsync(string username, string password)
+    {
+        if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            return null;
+
+        var user = await _context.Usuarios
+            .FirstOrDefaultAsync(u => u.Username == username);
+
+        if (user == null)
+            return null;
+
+        if (!user.Isadmin.HasValue || !user.Isadmin.Value)
+            return null;
+
+        bool isPasswordValid = _bcryptService.VerifyText(password, user.Password);
+
+        if (!isPasswordValid)
+            return null;
+
+        return user;
     }
 }
