@@ -1,10 +1,13 @@
 @page "/variedades/edit/{id:int}"
+@using Microsoft.AspNetCore.Authorization
 @using Proyecto.Models
 @using Proyecto.Data
 @using System.ComponentModel.DataAnnotations
 @inject ProyectoContext Context
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
+@attribute [Authorize]
+
 
 <PageTitle>Editar Variedad de Tomate</PageTitle>
 
