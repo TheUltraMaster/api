@@ -43,8 +43,40 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9MYXlvdXQvTmF2TWVudS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/AssignUsersCultivo.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9Bc3NpZ25Vc2Vyc0N1bHRpdm8ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/Counter.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9Db3VudGVyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/CreateCultivo.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9DcmVhdGVDdWx0aXZvLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/CreateUser.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9DcmVhdGVVc2VyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/CreateVariedad.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9DcmVhdGVWYXJpZWRhZC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/Cultivos.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9DdWx0aXZvcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/EditCultivo.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9FZGl0Q3VsdGl2by5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/EditUser.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9FZGl0VXNlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/EditVariedad.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9FZGl0VmFyaWVkYWQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/Error.razor]
@@ -53,6 +85,22 @@ build_metadata.AdditionalFiles.CssScope =
 
 [/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/Home.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9Ib21lLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/Predicciones.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9QcmVkaWNjaW9uZXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/Reportes.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9SZXBvcnRlcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/Users.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9Vc2Vycy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/VariedadesTomate.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9QYWdlcy9WYXJpZWRhZGVzVG9tYXRlLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/israel/Escritorio/BackPG/Proyecto/Components/Pages/Weather.razor]

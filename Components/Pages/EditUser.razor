@@ -1,0 +1,191 @@
+@page "/users/edit/{id:int}"
+@using Proyecto.Models
+@using Proyecto.Services
+@using System.ComponentModel.DataAnnotations
+@inject IUserService UserService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Editar Usuario</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-4">
+    <MudBreadcrumbs Items="_items" Class="mb-4"></MudBreadcrumbs>
+    
+    <MudText Typo="Typo.h4" Class="mb-4">Editar Usuario</MudText>
+
+    @if (userModel == null)
+    {
+        <MudProgressCircular Indeterminate="true" />
+        <MudText>Cargando usuario...</MudText>
+    }
+    else
+    {
+        <MudCard>
+            <MudCardContent>
+                <EditForm Model="@userModel" OnValidSubmit="@HandleValidSubmit">
+                    <DataAnnotationsValidator />
+                    
+                    <MudGrid>
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="userModel.Username"
+                                         Label="Nombre de Usuario"
+                                         Variant="Variant.Outlined"
+                                         Required="true"
+                                         For="@(() => userModel.Username)"
+                                         HelperText="Ingrese un nombre de usuario único" />
+                        </MudItem>
+                        
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="userModel.Password"
+                                         Label="Nueva Contraseña"
+                                         Variant="Variant.Outlined"
+                                         InputType="InputType.Password"
+                                         For="@(() => userModel.Password)"
+                                         HelperText="Deje en blanco para mantener la contraseña actual. Mínimo 6 caracteres si desea cambiarla." />
+                        </MudItem>
+                        
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="userModel.ConfirmPassword"
+                                         Label="Confirmar Nueva Contraseña"
+                                         Variant="Variant.Outlined"
+                                         InputType="InputType.Password"
+                                         For="@(() => userModel.ConfirmPassword)"
+                                         HelperText="Solo requerido si está cambiando la contraseña" />
+                        </MudItem>
+                        
+                        <MudItem xs="12">
+                            <MudCheckBox T="bool" @bind-Checked="userModel.IsAdmin"
+                                        Label="¿Es administrador?"
+                                        Color="Color.Primary" />
+                        </MudItem>
+                    </MudGrid>
+
+                    <MudCardActions Class="mt-4">
+                        <MudButton ButtonType="ButtonType.Submit"
+                                  Variant="Variant.Filled"
+                                  Color="Color.Primary"
+                                  StartIcon="@Icons.Material.Filled.Save"
+                                  Disabled="@_processing">
+                            @if (_processing)
+                            {
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true"/>
+                                <MudText Class="ms-2">Guardando...</MudText>
+                            }
+                            else
+                            {
+                                <MudText>Guardar Cambios</MudText>
+                            }
+                        </MudButton>
+                        
+                        <MudButton Variant="Variant.Text"
+                                  Color="Color.Secondary"
+                                  StartIcon="@Icons.Material.Filled.Cancel"
+                                  OnClick="@(() => Navigation.NavigateTo("/users"))"
+                                  Disabled="@_processing">
+                            Cancelar
+                        </MudButton>
+                    </MudCardActions>
+                </EditForm>
+            </MudCardContent>
+        </MudCard>
+    }
+</MudContainer>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    
+    private EditUserModel? userModel;
+    private bool _processing = false;
+
+    private List<BreadcrumbItem> _items = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Usuarios", href: "/users"),
+        new BreadcrumbItem("Editar", href: null, disabled: true)
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUser();
+    }
+
+    private async Task LoadUser()
+    {
+        try
+        {
+            var usuario = await UserService.GetUserByIdAsync(Id);
+            if (usuario == null)
+            {
+                Snackbar.Add("Usuario no encontrado", Severity.Error);
+                Navigation.NavigateTo("/users");
+                return;
+            }
+
+            userModel = new EditUserModel
+            {
+                Id = usuario.Id,
+                Username = usuario.Username,
+                IsAdmin = usuario.Isadmin ?? false
+            };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar usuario: {ex.Message}", Severity.Error);
+            Navigation.NavigateTo("/users");
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (userModel == null) return;
+
+        _processing = true;
+
+        try
+        {
+            if (await UserService.UsernameExistsAsync(userModel.Username, userModel.Id))
+            {
+                Snackbar.Add("El nombre de usuario ya existe", Severity.Error);
+                _processing = false;
+                return;
+            }
+
+            var usuario = new Usuario
+            {
+                Id = userModel.Id,
+                Username = userModel.Username,
+                Password = userModel.Password ?? string.Empty,
+                Isadmin = userModel.IsAdmin
+            };
+
+            await UserService.UpdateUserAsync(usuario);
+            Snackbar.Add("Usuario actualizado exitosamente", Severity.Success);
+            Navigation.NavigateTo("/users");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al actualizar usuario: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+
+    public class EditUserModel
+    {
+        public int Id { get; set; }
+
+        [Required(ErrorMessage = "El nombre de usuario es requerido")]
+        [StringLength(50, ErrorMessage = "El nombre de usuario no puede exceder 50 caracteres")]
+        public string Username { get; set; } = string.Empty;
+
+        [MinLength(6, ErrorMessage = "La contraseña debe tener al menos 6 caracteres")]
+        [StringLength(50, ErrorMessage = "La contraseña no puede exceder 50 caracteres")]
+        public string? Password { get; set; }
+
+        [Compare(nameof(Password), ErrorMessage = "Las contraseñas no coinciden")]
+        public string? ConfirmPassword { get; set; }
+
+        public bool IsAdmin { get; set; } = false;
+    }
+}

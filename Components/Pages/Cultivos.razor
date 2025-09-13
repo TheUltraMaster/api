@@ -1,0 +1,126 @@
+@page "/cultivos"
+@using Microsoft.EntityFrameworkCore
+@using Proyecto.Models
+@using Proyecto.Data
+@inject ProyectoContext Context
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Cultivos</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudText Typo="Typo.h4" Class="mb-4">Gestión de Cultivos</MudText>
+    
+    <MudButton Variant="Variant.Filled" 
+               Color="Color.Primary" 
+               StartIcon="@Icons.Material.Filled.Add"
+               OnClick="NavigateToCreate"
+               Class="mb-4">
+        Crear Cultivo
+    </MudButton>
+
+    <MudCard>
+        <MudCardContent>
+            @if (cultivos == null)
+            {
+                <MudProgressCircular Indeterminate="true" />
+                <MudText>Cargando cultivos...</MudText>
+            }
+            else
+            {
+                <MudDataGrid Items="@cultivos" 
+                            Filterable="true" 
+                            SortMode="@SortMode.Multiple"
+                            Striped="true" 
+                            Bordered="true"
+                            Dense="true">
+                    <Columns>
+                        <PropertyColumn Property="x => x.Id" Title="ID" />
+                        <PropertyColumn Property="x => x.CantidadPlantas" Title="Cantidad Plantas" />
+                        <TemplateColumn Title="Variedad Tomate">
+                            <CellTemplate>
+                                @context.Item.IdVariedadTomateNavigation?.Nombre
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Agrónomo">
+                            <CellTemplate>
+                                @($"{context.Item.IdAgronomoNavigation?.PrimerNombre} {context.Item.IdAgronomoNavigation?.PrimerApellido}")
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <PropertyColumn Property="x => x.FechaCommit" Title="Fecha Creación" Format="dd/MM/yyyy HH:mm" />
+                        <TemplateColumn Title="Ubicación">
+                            <CellTemplate>
+                                @($"Lat: {context.Item.Latitud:F6}, Lng: {context.Item.Longitud:F6}")
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Usuarios Asignados">
+                            <CellTemplate>
+                                <MudChip Color="Color.Info" Size="Size.Small">
+                                    @context.Item.UsuariosCultivos.Count usuarios
+                                </MudChip>
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Acciones" Sortable="false">
+                            <CellTemplate>
+                                <MudButton Variant="Variant.Text" 
+                                          Color="Color.Primary" 
+                                          Size="Size.Small"
+                                          StartIcon="@Icons.Material.Filled.Edit"
+                                          OnClick="@(() => NavigateToEdit(context.Item.Id))">
+                                    Editar
+                                </MudButton>
+                                <MudButton Variant="Variant.Text" 
+                                          Color="Color.Secondary" 
+                                          Size="Size.Small"
+                                          StartIcon="@Icons.Material.Filled.People"
+                                          OnClick="@(() => NavigateToAssignUsers(context.Item.Id))">
+                                    Asignar Usuarios
+                                </MudButton>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </MudDataGrid>
+            }
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    private IEnumerable<Cultivo>? cultivos;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCultivos();
+    }
+
+    private async Task LoadCultivos()
+    {
+        try
+        {
+            cultivos = await Context.Cultivos
+                .Include(c => c.IdVariedadTomateNavigation)
+                .Include(c => c.IdAgronomoNavigation)
+                .Include(c => c.UsuariosCultivos)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar cultivos: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private void NavigateToCreate()
+    {
+        Navigation.NavigateTo("/cultivos/create");
+    }
+
+    private void NavigateToEdit(int id)
+    {
+        Navigation.NavigateTo($"/cultivos/edit/{id}");
+    }
+
+    private void NavigateToAssignUsers(int id)
+    {
+        Navigation.NavigateTo($"/cultivos/{id}/assign-users");
+    }
+}

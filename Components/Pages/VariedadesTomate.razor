@@ -1,0 +1,116 @@
+@page "/variedades"
+@using Proyecto.Models
+@using Proyecto.Data
+@inject ProyectoContext Context
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Variedades de Tomate</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudText Typo="Typo.h4" Class="mb-4">Gestión de Variedades de Tomate</MudText>
+    
+    <MudButton Variant="Variant.Filled" 
+               Color="Color.Primary" 
+               StartIcon="@Icons.Material.Filled.Add"
+               OnClick="NavigateToCreate"
+               Class="mb-4">
+        Crear Variedad
+    </MudButton>
+
+    <MudCard>
+        <MudCardContent>
+            @if (variedades == null)
+            {
+                <MudProgressCircular Indeterminate="true" />
+                <MudText>Cargando variedades...</MudText>
+            }
+            else
+            {
+                <MudDataGrid Items="@variedades" 
+                            Filterable="true" 
+                            SortMode="@SortMode.Multiple"
+                            Striped="true" 
+                            Bordered="true"
+                            Dense="true">
+                    <Columns>
+                        <PropertyColumn Property="x => x.Id" Title="ID" />
+                        <PropertyColumn Property="x => x.Nombre" Title="Nombre" />
+                        <PropertyColumn Property="x => x.Cultivos.Count" Title="Cultivos Asociados" />
+                        <TemplateColumn Title="Acciones" Sortable="false">
+                            <CellTemplate>
+                                <MudButton Variant="Variant.Text" 
+                                          Color="Color.Primary" 
+                                          Size="Size.Small"
+                                          StartIcon="@Icons.Material.Filled.Edit"
+                                          OnClick="@(() => NavigateToEdit(context.Item.Id))">
+                                    Editar
+                                </MudButton>
+                                <MudButton Variant="Variant.Text" 
+                                          Color="Color.Error" 
+                                          Size="Size.Small"
+                                          StartIcon="@Icons.Material.Filled.Delete"
+                                          OnClick="@(() => DeleteVariedad(context.Item))"
+                                          Disabled="@(context.Item.Cultivos.Count > 0)">
+                                    Eliminar
+                                </MudButton>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </MudDataGrid>
+            }
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    private IEnumerable<VariedadTomate>? variedades;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadVariedades();
+    }
+
+    private async Task LoadVariedades()
+    {
+        try
+        {
+            variedades = Context.VariedadTomates.ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar variedades: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private void NavigateToCreate()
+    {
+        Navigation.NavigateTo("/variedades/create");
+    }
+
+    private void NavigateToEdit(int id)
+    {
+        Navigation.NavigateTo($"/variedades/edit/{id}");
+    }
+
+    private async Task DeleteVariedad(VariedadTomate variedad)
+    {
+        try
+        {
+            if (variedad.Cultivos.Count > 0)
+            {
+                Snackbar.Add("No se puede eliminar una variedad que tiene cultivos asociados", Severity.Warning);
+                return;
+            }
+
+            Context.VariedadTomates.Remove(variedad);
+            await Context.SaveChangesAsync();
+            await LoadVariedades();
+            Snackbar.Add("Variedad eliminada exitosamente", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al eliminar variedad: {ex.Message}", Severity.Error);
+        }
+    }
+}

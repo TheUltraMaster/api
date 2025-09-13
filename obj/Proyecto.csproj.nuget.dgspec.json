@@ -71,6 +71,10 @@
               "target": "Package",
               "version": "[9.0.6, )"
             },
+            "Riok.Mapperly": {
+              "target": "Package",
+              "version": "[4.2.1, )"
+            },
             "dotenv.net": {
               "target": "Package",
               "version": "[4.0.0, )"

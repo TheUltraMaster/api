@@ -1,0 +1,341 @@
+@page "/predicciones"
+@using Microsoft.EntityFrameworkCore
+@using Proyecto.Models
+@using Proyecto.Data
+@inject ProyectoContext Context
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Predicciones</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudText Typo="Typo.h4" Class="mb-4">Gestión de Predicciones</MudText>
+
+    <MudCard>
+        <MudCardContent>
+            @if (isLoading)
+            {
+                <MudProgressCircular Indeterminate="true" />
+                <MudText>Cargando predicciones...</MudText>
+            }
+            else
+            {
+                <MudDataGrid @ref="dataGrid"
+                            ServerData="@LoadServerData"
+                            T="Prediccion"
+                            Filterable="true"
+                            SortMode="@SortMode.Multiple"
+                            Striped="true"
+                            Bordered="true"
+                            Dense="true">
+                    <Columns>
+                        <PropertyColumn Property="x => x.Id" Title="ID" />
+                        <TemplateColumn Title="Cultivo">
+                            <CellTemplate>
+                                Cultivo #@context.Item.IdCultvioNavigation?.Id
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Enfermedad">
+                            <CellTemplate>
+                                @context.Item.IdEnfermedadNavigation?.Nombre
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Etapa">
+                            <CellTemplate>
+                                @context.Item.IdEtapaNavigation?.Nombre
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Confianza">
+                            <CellTemplate>
+                                <MudProgressLinear Color="GetConfidenceColor(context.Item.Confianza)"
+                                                 Value="@(context.Item.Confianza * 100)"
+                                                 Class="my-1">
+                                    <MudText Typo="Typo.body2">@($"{context.Item.Confianza:P1}")</MudText>
+                                </MudProgressLinear>
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Imágenes">
+                            <CellTemplate>
+                                @{
+                                    var imageCount = GetImageCount(context.Item.IdEnfermedad);
+                                }
+                                <MudChip T="string"
+                                        Color="@(imageCount > 0 ? Color.Info : Color.Default)"
+                                        Size="Size.Small"
+                                        Icon="@Icons.Material.Filled.Image">
+                                    @imageCount imagen@(imageCount != 1 ? "es" : "")
+                                </MudChip>
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Acciones" Sortable="false">
+                            <CellTemplate>
+                                <MudButton Variant="Variant.Text"
+                                          Color="Color.Info"
+                                          Size="Size.Small"
+                                          StartIcon="@Icons.Material.Filled.Visibility"
+                                          OnClick="@(() => ViewPredictionDetails(context.Item))">
+                                    Ver Detalles
+                                </MudButton>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                    <PagerContent>
+                        <MudDataGridPager T="Prediccion" />
+                    </PagerContent>
+                </MudDataGrid>
+            }
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+<MudDialog @bind-Visible="showDetailsDialog" Options="dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.Psychology" Class="mr-3" />
+            Detalles de la Predicción
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (selectedPrediccion != null)
+        {
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="ID de Predicción" Variant="Variant.Text">@selectedPrediccion.Id</MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Confianza" Variant="Variant.Text">
+                        <MudProgressLinear Color="GetConfidenceColor(selectedPrediccion.Confianza)"
+                                         Value="@(selectedPrediccion.Confianza * 100)"
+                                         Class="my-1">
+                            <MudText Typo="Typo.body2">@($"{selectedPrediccion.Confianza:P2}")</MudText>
+                        </MudProgressLinear>
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Cultivo" Variant="Variant.Text">
+                        Cultivo #@selectedPrediccion.IdCultvioNavigation?.Id
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Variedad de Tomate" Variant="Variant.Text">
+                        @selectedPrediccion.IdCultvioNavigation?.IdVariedadTomateNavigation?.Nombre
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Enfermedad" Variant="Variant.Text">
+                        @selectedPrediccion.IdEnfermedadNavigation?.Nombre
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Etapa" Variant="Variant.Text">
+                        @selectedPrediccion.IdEtapaNavigation?.Nombre
+                    </MudField>
+                </MudItem>
+
+                @if (relatedImages?.Any() == true)
+                {
+                    <MudItem xs="12">
+                        <MudText Typo="Typo.h6" Class="mb-3">Imágenes Relacionadas (@relatedImages.Count())</MudText>
+                        <MudGrid>
+                            @foreach (var hoja in relatedImages)
+                            {
+                                <MudItem xs="6" sm="4" md="3">
+                                    <MudCard Style="cursor: pointer;" @onclick="@(() => OpenImageDialog(hoja.Url))">
+                                        <MudCardMedia Image="@hoja.Url" Height="150" />
+                                        <MudCardContent Class="pa-2">
+                                            <MudText Typo="Typo.caption">
+                                                Confianza: @($"{hoja.Confianza:P1}")
+                                            </MudText>
+                                            <MudText Typo="Typo.caption">
+                                                RGB: (@hoja.Rojo, @hoja.Verde, @hoja.Azul)
+                                            </MudText>
+                                        </MudCardContent>
+                                    </MudCard>
+                                </MudItem>
+                            }
+                        </MudGrid>
+                    </MudItem>
+                }
+                else
+                {
+                    <MudItem xs="12">
+                        <MudAlert Severity="Severity.Info">
+                            No hay imágenes relacionadas con esta predicción.
+                        </MudAlert>
+                    </MudItem>
+                }
+            </MudGrid>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CloseDetailsDialog">Cerrar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+<MudDialog @bind-Visible="showImageDialog" Options="imageDialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.Image" Class="mr-3" />
+            Imagen de Hoja
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (!string.IsNullOrEmpty(selectedImageUrl))
+        {
+            <div style="text-align: center;">
+                <img src="@selectedImageUrl" alt="Imagen de hoja" style="max-width: 100%; max-height: 70vh; object-fit: contain;" />
+            </div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CloseImageDialog">Cerrar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private MudDataGrid<Prediccion>? dataGrid;
+    private bool isLoading = true;
+    private bool showDetailsDialog = false;
+    private bool showImageDialog = false;
+    private Prediccion? selectedPrediccion;
+    private IEnumerable<Hoja>? relatedImages;
+    private string? selectedImageUrl;
+    private Dictionary<int, int> imageCounts = new();
+
+    private DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Large, FullWidth = true };
+    private DialogOptions imageDialogOptions = new() { MaxWidth = MaxWidth.Medium, FullWidth = true };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadImageCounts();
+        isLoading = false;
+    }
+
+    private async Task<GridData<Prediccion>> LoadServerData(GridState<Prediccion> state)
+    {
+        try
+        {
+            var query = Context.Prediccions
+                .Include(p => p.IdCultvioNavigation)
+                    .ThenInclude(c => c.IdVariedadTomateNavigation)
+                .Include(p => p.IdEnfermedadNavigation)
+                .Include(p => p.IdEtapaNavigation)
+                .AsQueryable();
+
+            // Apply sorting
+            if (state.SortDefinitions?.Any() == true)
+            {
+                foreach (var sortDef in state.SortDefinitions)
+                {
+                    switch (sortDef.SortBy?.ToLower())
+                    {
+                        case "id":
+                            query = sortDef.Descending ? query.OrderByDescending(p => p.Id) : query.OrderBy(p => p.Id);
+                            break;
+                        case "confianza":
+                            query = sortDef.Descending ? query.OrderByDescending(p => p.Confianza) : query.OrderBy(p => p.Confianza);
+                            break;
+                        default:
+                            query = query.OrderByDescending(p => p.Id);
+                            break;
+                    }
+                }
+            }
+            else
+            {
+                query = query.OrderByDescending(p => p.Id);
+            }
+
+            var totalItems = await query.CountAsync();
+            var items = await query
+                .Skip(state.Page * state.PageSize)
+                .Take(state.PageSize)
+                .ToListAsync();
+
+            return new GridData<Prediccion>
+            {
+                Items = items,
+                TotalItems = totalItems
+            };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar predicciones: {ex.Message}", Severity.Error);
+            return new GridData<Prediccion> { Items = new List<Prediccion>(), TotalItems = 0 };
+        }
+    }
+
+    private async Task LoadImageCounts()
+    {
+        try
+        {
+            var counts = await Context.Hojas
+                .GroupBy(h => h.IdEnfermedad)
+                .Select(g => new { EnfermedadId = g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            imageCounts = counts.ToDictionary(x => x.EnfermedadId, x => x.Count);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar conteo de imágenes: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private int GetImageCount(int enfermedadId)
+    {
+        return imageCounts.TryGetValue(enfermedadId, out var count) ? count : 0;
+    }
+
+    private Color GetConfidenceColor(double confidence)
+    {
+        return confidence switch
+        {
+            >= 0.8 => Color.Success,
+            >= 0.6 => Color.Warning,
+            _ => Color.Error
+        };
+    }
+
+    private async Task ViewPredictionDetails(Prediccion prediccion)
+    {
+        selectedPrediccion = prediccion;
+
+        try
+        {
+            relatedImages = await Context.Hojas
+                .Where(h => h.IdEnfermedad == prediccion.IdEnfermedad)
+                .OrderByDescending(h => h.Confianza)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar imágenes relacionadas: {ex.Message}", Severity.Error);
+            relatedImages = new List<Hoja>();
+        }
+
+        showDetailsDialog = true;
+    }
+
+    private void OpenImageDialog(string? imageUrl)
+    {
+        if (!string.IsNullOrEmpty(imageUrl))
+        {
+            selectedImageUrl = imageUrl;
+            showImageDialog = true;
+        }
+    }
+
+    private void CloseDetailsDialog()
+    {
+        showDetailsDialog = false;
+        selectedPrediccion = null;
+        relatedImages = null;
+    }
+
+    private void CloseImageDialog()
+    {
+        showImageDialog = false;
+        selectedImageUrl = null;
+    }
+}

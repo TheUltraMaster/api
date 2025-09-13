@@ -1,0 +1,159 @@
+@page "/variedades/edit/{id:int}"
+@using Proyecto.Models
+@using Proyecto.Data
+@using System.ComponentModel.DataAnnotations
+@inject ProyectoContext Context
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Editar Variedad de Tomate</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-4">
+    <MudBreadcrumbs Items="_items" Class="mb-4"></MudBreadcrumbs>
+    
+    <MudText Typo="Typo.h4" Class="mb-4">Editar Variedad de Tomate</MudText>
+
+    @if (variedadModel == null)
+    {
+        <MudProgressCircular Indeterminate="true" />
+        <MudText>Cargando variedad...</MudText>
+    }
+    else
+    {
+        <MudCard>
+            <MudCardContent>
+                <EditForm Model="@variedadModel" OnValidSubmit="@HandleValidSubmit">
+                    <DataAnnotationsValidator />
+                    
+                    <MudGrid>
+                        <MudItem xs="12">
+                            <MudTextField @bind-Value="variedadModel.Nombre"
+                                         Label="Nombre de la Variedad"
+                                         Variant="Variant.Outlined"
+                                         Required="true"
+                                         For="@(() => variedadModel.Nombre)"
+                                         HelperText="Ingrese el nombre de la variedad de tomate" />
+                        </MudItem>
+                    </MudGrid>
+
+                    <MudCardActions Class="mt-4">
+                        <MudButton ButtonType="ButtonType.Submit"
+                                  Variant="Variant.Filled"
+                                  Color="Color.Primary"
+                                  StartIcon="@Icons.Material.Filled.Save"
+                                  Disabled="@_processing">
+                            @if (_processing)
+                            {
+                                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true"/>
+                                <MudText Class="ms-2">Guardando...</MudText>
+                            }
+                            else
+                            {
+                                <MudText>Guardar Cambios</MudText>
+                            }
+                        </MudButton>
+                        
+                        <MudButton Variant="Variant.Text"
+                                  Color="Color.Secondary"
+                                  StartIcon="@Icons.Material.Filled.Cancel"
+                                  OnClick="@(() => Navigation.NavigateTo("/variedades"))"
+                                  Disabled="@_processing">
+                            Cancelar
+                        </MudButton>
+                    </MudCardActions>
+                </EditForm>
+            </MudCardContent>
+        </MudCard>
+    }
+</MudContainer>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    
+    private EditVariedadModel? variedadModel;
+    private bool _processing = false;
+
+    private List<BreadcrumbItem> _items = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Variedades", href: "/variedades"),
+        new BreadcrumbItem("Editar", href: null, disabled: true)
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadVariedad();
+    }
+
+    private async Task LoadVariedad()
+    {
+        try
+        {
+            var variedad = Context.VariedadTomates.FirstOrDefault(v => v.Id == Id);
+            if (variedad == null)
+            {
+                Snackbar.Add("Variedad no encontrada", Severity.Error);
+                Navigation.NavigateTo("/variedades");
+                return;
+            }
+
+            variedadModel = new EditVariedadModel
+            {
+                Id = variedad.Id,
+                Nombre = variedad.Nombre
+            };
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar variedad: {ex.Message}", Severity.Error);
+            Navigation.NavigateTo("/variedades");
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (variedadModel == null) return;
+
+        _processing = true;
+
+        try
+        {
+            if (Context.VariedadTomates.Any(v => v.Nombre == variedadModel.Nombre && v.Id != variedadModel.Id))
+            {
+                Snackbar.Add("Ya existe una variedad con ese nombre", Severity.Error);
+                _processing = false;
+                return;
+            }
+
+            var variedad = Context.VariedadTomates.FirstOrDefault(v => v.Id == variedadModel.Id);
+            if (variedad == null)
+            {
+                Snackbar.Add("Variedad no encontrada", Severity.Error);
+                Navigation.NavigateTo("/variedades");
+                return;
+            }
+
+            variedad.Nombre = variedadModel.Nombre;
+            await Context.SaveChangesAsync();
+            
+            Snackbar.Add("Variedad actualizada exitosamente", Severity.Success);
+            Navigation.NavigateTo("/variedades");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al actualizar variedad: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+
+    public class EditVariedadModel
+    {
+        public int Id { get; set; }
+
+        [Required(ErrorMessage = "El nombre de la variedad es requerido")]
+        [StringLength(50, ErrorMessage = "El nombre no puede exceder 50 caracteres")]
+        public string Nombre { get; set; } = string.Empty;
+    }
+}

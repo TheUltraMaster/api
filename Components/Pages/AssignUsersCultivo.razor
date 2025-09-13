@@ -1,0 +1,238 @@
+@page "/cultivos/{id:int}/assign-users"
+@using Microsoft.EntityFrameworkCore
+@using Proyecto.Models
+@using Proyecto.Data
+@inject ProyectoContext Context
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Asignar Usuarios al Cultivo</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudBreadcrumbs Items="_items" Class="mb-4"></MudBreadcrumbs>
+    
+    <MudText Typo="Typo.h4" Class="mb-4">Asignar Usuarios al Cultivo</MudText>
+
+    @if (cultivo == null)
+    {
+        <MudProgressCircular Indeterminate="true" />
+        <MudText>Cargando cultivo...</MudText>
+    }
+    else
+    {
+        <MudCard Class="mb-4">
+            <MudCardContent>
+                <MudText Typo="Typo.h6" Class="mb-2">Información del Cultivo</MudText>
+                <MudGrid>
+                    <MudItem xs="6">
+                        <MudText><strong>ID:</strong> @cultivo.Id</MudText>
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudText><strong>Cantidad Plantas:</strong> @cultivo.CantidadPlantas</MudText>
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudText><strong>Variedad:</strong> @cultivo.IdVariedadTomateNavigation?.Nombre</MudText>
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudText><strong>Agrónomo:</strong> @($"{cultivo.IdAgronomoNavigation?.PrimerNombre} {cultivo.IdAgronomoNavigation?.PrimerApellido}")</MudText>
+                    </MudItem>
+                </MudGrid>
+            </MudCardContent>
+        </MudCard>
+
+        <MudCard>
+            <MudCardContent>
+                <MudText Typo="Typo.h6" Class="mb-4">Gestión de Usuarios</MudText>
+                
+                @if (usuarios == null)
+                {
+                    <MudProgressCircular Indeterminate="true" />
+                    <MudText>Cargando usuarios...</MudText>
+                }
+                else
+                {
+                    <MudDataGrid Items="@usuarios" 
+                                Filterable="true" 
+                                SortMode="@SortMode.Multiple"
+                                Striped="true" 
+                                Bordered="true"
+                                Dense="true">
+                        <Columns>
+                            <PropertyColumn Property="x => x.Id" Title="ID" />
+                            <PropertyColumn Property="x => x.Username" Title="Usuario" />
+                            <PropertyColumn Property="x => x.Isadmin" Title="Admin">
+                                <CellTemplate>
+                                    @if (context.Item.Isadmin == true)
+                                    {
+                                        <MudChip Color="Color.Success" Size="Size.Small">Sí</MudChip>
+                                    }
+                                    else
+                                    {
+                                        <MudChip Color="Color.Default" Size="Size.Small">No</MudChip>
+                                    }
+                                </CellTemplate>
+                            </PropertyColumn>
+                            <TemplateColumn Title="Estado" Sortable="false">
+                                <CellTemplate>
+                                    @if (IsUserAssigned(context.Item.Id))
+                                    {
+                                        <MudChip Color="Color.Success" Size="Size.Small">Asignado</MudChip>
+                                    }
+                                    else
+                                    {
+                                        <MudChip Color="Color.Default" Size="Size.Small">No asignado</MudChip>
+                                    }
+                                </CellTemplate>
+                            </TemplateColumn>
+                            <TemplateColumn Title="Acciones" Sortable="false">
+                                <CellTemplate>
+                                    @if (IsUserAssigned(context.Item.Id))
+                                    {
+                                        <MudButton Variant="Variant.Text" 
+                                                  Color="Color.Error" 
+                                                  Size="Size.Small"
+                                                  StartIcon="@Icons.Material.Filled.Remove"
+                                                  OnClick="@(() => UnassignUser(context.Item.Id))"
+                                                  Disabled="@_processing">
+                                            Desasignar
+                                        </MudButton>
+                                    }
+                                    else
+                                    {
+                                        <MudButton Variant="Variant.Text" 
+                                                  Color="Color.Primary" 
+                                                  Size="Size.Small"
+                                                  StartIcon="@Icons.Material.Filled.Add"
+                                                  OnClick="@(() => AssignUser(context.Item.Id))"
+                                                  Disabled="@_processing">
+                                            Asignar
+                                        </MudButton>
+                                    }
+                                </CellTemplate>
+                            </TemplateColumn>
+                        </Columns>
+                    </MudDataGrid>
+                }
+
+                <MudCardActions Class="mt-4">
+                    <MudButton Variant="Variant.Text"
+                              Color="Color.Primary"
+                              StartIcon="@Icons.Material.Filled.ArrowBack"
+                              OnClick="@(() => Navigation.NavigateTo("/cultivos"))">
+                        Volver a Cultivos
+                    </MudButton>
+                </MudCardActions>
+            </MudCardContent>
+        </MudCard>
+    }
+</MudContainer>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    
+    private Cultivo? cultivo;
+    private IEnumerable<Usuario>? usuarios;
+    private List<UsuariosCultivo> usuariosAsignados = new();
+    private bool _processing = false;
+
+    private List<BreadcrumbItem> _items = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Cultivos", href: "/cultivos"),
+        new BreadcrumbItem("Asignar Usuarios", href: null, disabled: true)
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        try
+        {
+            cultivo = await Context.Cultivos
+                .Include(c => c.IdVariedadTomateNavigation)
+                .Include(c => c.IdAgronomoNavigation)
+                .Include(c => c.UsuariosCultivos)
+                .FirstOrDefaultAsync(c => c.Id == Id);
+
+            if (cultivo == null)
+            {
+                Snackbar.Add("Cultivo no encontrado", Severity.Error);
+                Navigation.NavigateTo("/cultivos");
+                return;
+            }
+
+            usuarios = await Context.Usuarios.ToListAsync();
+            usuariosAsignados = await Context.UsuariosCultivos
+                .Where(uc => uc.IdCultivo == Id)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar datos: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private bool IsUserAssigned(int usuarioId)
+    {
+        return usuariosAsignados.Any(ua => ua.IdUsuario == usuarioId);
+    }
+
+    private async Task AssignUser(int usuarioId)
+    {
+        _processing = true;
+        try
+        {
+            if (!IsUserAssigned(usuarioId))
+            {
+                var usuarioCultivo = new UsuariosCultivo
+                {
+                    IdUsuario = usuarioId,
+                    IdCultivo = Id
+                };
+
+                Context.UsuariosCultivos.Add(usuarioCultivo);
+                await Context.SaveChangesAsync();
+                
+                usuariosAsignados.Add(usuarioCultivo);
+                Snackbar.Add("Usuario asignado exitosamente", Severity.Success);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al asignar usuario: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+
+    private async Task UnassignUser(int usuarioId)
+    {
+        _processing = true;
+        try
+        {
+            var usuarioCultivo = await Context.UsuariosCultivos
+                .FirstOrDefaultAsync(uc => uc.IdUsuario == usuarioId && uc.IdCultivo == Id);
+
+            if (usuarioCultivo != null)
+            {
+                Context.UsuariosCultivos.Remove(usuarioCultivo);
+                await Context.SaveChangesAsync();
+                
+                usuariosAsignados.RemoveAll(ua => ua.IdUsuario == usuarioId);
+                Snackbar.Add("Usuario desasignado exitosamente", Severity.Success);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al desasignar usuario: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+}

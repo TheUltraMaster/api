@@ -160,3 +160,4 @@
 /home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/System.IO.Hashing.dll
 /home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/System.Reactive.dll
 /home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/dotenv.net.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/Riok.Mapperly.Abstractions.dll

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "Szyjv4esddk=",
+  "dgSpecHash": "IB0fZI2DtDA=",
   "success": true,
   "projectFilePath": "/home/israel/Escritorio/BackPG/Proyecto/Proyecto.csproj",
   "expectedPackageFiles": [
@@ -54,6 +54,7 @@
     "/home/israel/.nuget/packages/mudblazor/8.12.0/mudblazor.8.12.0.nupkg.sha512",
     "/home/israel/.nuget/packages/mysql.data/9.4.0/mysql.data.9.4.0.nupkg.sha512",
     "/home/israel/.nuget/packages/mysql.entityframeworkcore/9.0.6/mysql.entityframeworkcore.9.0.6.nupkg.sha512",
+    "/home/israel/.nuget/packages/riok.mapperly/4.2.1/riok.mapperly.4.2.1.nupkg.sha512",
     "/home/israel/.nuget/packages/system.buffers/4.5.1/system.buffers.4.5.1.nupkg.sha512",
     "/home/israel/.nuget/packages/system.codedom/6.0.0/system.codedom.6.0.0.nupkg.sha512",
     "/home/israel/.nuget/packages/system.collections.immutable/7.0.0/system.collections.immutable.7.0.0.nupkg.sha512",

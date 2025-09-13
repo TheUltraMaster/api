@@ -1,0 +1,209 @@
+@page "/reportes"
+@using Microsoft.EntityFrameworkCore
+@using Proyecto.Models
+@using Proyecto.Data
+@inject ProyectoContext Context
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Reportes</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudText Typo="Typo.h4" Class="mb-4">Gestión de Reportes</MudText>
+
+    <MudCard>
+        <MudCardContent>
+            @if (reportes == null)
+            {
+                <MudProgressCircular Indeterminate="true" />
+                <MudText>Cargando reportes...</MudText>
+            }
+            else
+            {
+                <MudDataGrid Items="@reportes" 
+                            Filterable="true" 
+                            SortMode="@SortMode.Multiple"
+                            Striped="true" 
+                            Bordered="true"
+                            Dense="true">
+                    <Columns>
+                        <PropertyColumn Property="x => x.Id" Title="ID" />
+                        <TemplateColumn Title="Estado">
+                            <CellTemplate>
+                                @if (context.Item.Positivo)
+                                {
+                                    <MudChip T="string" Color="Color.Success" Size="Size.Small" Icon="@Icons.Material.Filled.CheckCircle">
+                                        Positivo
+                                    </MudChip>
+                                }
+                                else
+                                {
+                                    <MudChip T="string" Color="Color.Error" Size="Size.Small" Icon="@Icons.Material.Filled.Cancel">
+                                        Negativo
+                                    </MudChip>
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Observaciones">
+                            <CellTemplate>
+                                @if (!string.IsNullOrEmpty(context.Item.Observacion))
+                                {
+                                    <MudText Style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">
+                                        @context.Item.Observacion
+                                    </MudText>
+                                }
+                                else
+                                {
+                                    <MudText Typo="Typo.body2" Class="text-muted">Sin observaciones</MudText>
+                                }
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Tratamiento">
+                            <CellTemplate>
+                                @context.Item.IdTratamientoCultivoNavigation?.Nombre
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Enfermedad">
+                            <CellTemplate>
+                                @context.Item.IdTratamientoCultivoNavigation?.IdEnfermedadNavigation?.Nombre
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Etapa">
+                            <CellTemplate>
+                                @context.Item.IdTratamientoCultivoNavigation?.IdEtapaNavigation?.Nombre
+                            </CellTemplate>
+                        </TemplateColumn>
+                        <PropertyColumn Property="x => x.FechaCommit" Title="Fecha Reporte" Format="dd/MM/yyyy HH:mm" />
+                        <TemplateColumn Title="Acciones" Sortable="false">
+                            <CellTemplate>
+                                <MudButton Variant="Variant.Text" 
+                                          Color="Color.Info" 
+                                          Size="Size.Small"
+                                          StartIcon="@Icons.Material.Filled.Visibility"
+                                          OnClick="@(() => ViewDetails(context.Item))">
+                                    Detalles
+                                </MudButton>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </MudDataGrid>
+            }
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+<MudDialog @bind-Visible="showDetailsDialog" Options="dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.Assignment" Class="mr-3" />
+            Detalles del Reporte
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (selectedReporte != null)
+        {
+            <MudGrid>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="ID del Reporte" Variant="Variant.Text">@selectedReporte.Id</MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Estado" Variant="Variant.Text">
+                        @if (selectedReporte.Positivo)
+                        {
+                            <MudChip T="string" Color="Color.Success" Size="Size.Small" Icon="@Icons.Material.Filled.CheckCircle">
+                                Positivo
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string" Color="Color.Error" Size="Size.Small" Icon="@Icons.Material.Filled.Cancel">
+                                Negativo
+                            </MudChip>
+                        }
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudField Label="Observaciones" Variant="Variant.Text">
+                        @(selectedReporte.Observacion ?? "Sin observaciones")
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Tratamiento" Variant="Variant.Text">
+                        @selectedReporte.IdTratamientoCultivoNavigation?.Nombre
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Descripción del Tratamiento" Variant="Variant.Text">
+                        @selectedReporte.IdTratamientoCultivoNavigation?.Descripcion
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Cantidad por Planta" Variant="Variant.Text">
+                        @selectedReporte.IdTratamientoCultivoNavigation?.CantidadPorPlanta
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Enfermedad" Variant="Variant.Text">
+                        @selectedReporte.IdTratamientoCultivoNavigation?.IdEnfermedadNavigation?.Nombre
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Etapa" Variant="Variant.Text">
+                        @selectedReporte.IdTratamientoCultivoNavigation?.IdEtapaNavigation?.Nombre
+                    </MudField>
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudField Label="Fecha del Reporte" Variant="Variant.Text">
+                        @selectedReporte.FechaCommit.ToString("dd/MM/yyyy HH:mm:ss")
+                    </MudField>
+                </MudItem>
+            </MudGrid>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CloseDetailsDialog">Cerrar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private IEnumerable<Reporte>? reportes;
+    private bool showDetailsDialog = false;
+    private Reporte? selectedReporte;
+
+    private DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Medium, FullWidth = true };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadReportes();
+    }
+
+    private async Task LoadReportes()
+    {
+        try
+        {
+            reportes = await Context.Reportes
+                .Include(r => r.IdTratamientoCultivoNavigation)
+                    .ThenInclude(t => t.IdEnfermedadNavigation)
+                .Include(r => r.IdTratamientoCultivoNavigation)
+                    .ThenInclude(t => t.IdEtapaNavigation)
+                .OrderByDescending(r => r.FechaCommit)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar reportes: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private void ViewDetails(Reporte reporte)
+    {
+        selectedReporte = reporte;
+        showDetailsDialog = true;
+    }
+
+    private void CloseDetailsDialog()
+    {
+        showDetailsDialog = false;
+        selectedReporte = null;
+    }
+}

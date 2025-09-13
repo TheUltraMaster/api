@@ -1,0 +1,232 @@
+@page "/cultivos/create"
+@using Microsoft.EntityFrameworkCore
+@using Proyecto.Models
+@using Proyecto.Data
+@using System.ComponentModel.DataAnnotations
+@inject ProyectoContext Context
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Crear Cultivo</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-4">
+    <MudBreadcrumbs Items="_items" Class="mb-4"></MudBreadcrumbs>
+    
+    <MudText Typo="Typo.h4" Class="mb-4">Crear Nuevo Cultivo</MudText>
+
+    <MudCard>
+        <MudCardContent>
+            <EditForm Model="@cultivoModel" OnValidSubmit="@HandleValidSubmit">
+                <DataAnnotationsValidator />
+                
+                <MudGrid>
+                    <MudItem xs="12" md="6">
+                        <MudSelect T="int" @bind-Value="cultivoModel.IdAgronomo"
+                                  Label="Agrónomo"
+                                  Variant="Variant.Outlined"
+                                  Required="true"
+                                  For="@(() => cultivoModel.IdAgronomo)"
+                                  HelperText="Seleccione el agrónomo responsable">
+                            @if (agronomos != null)
+                            {
+                                @foreach (var agronomo in agronomos)
+                                {
+                                    <MudSelectItem Value="agronomo.Id">
+                                        @($"{agronomo.PrimerNombre} {agronomo.PrimerApellido}")
+                                    </MudSelectItem>
+                                }
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    
+                    <MudItem xs="12" md="6">
+                        <MudSelect T="int" @bind-Value="cultivoModel.IdVariedadTomate"
+                                  Label="Variedad de Tomate"
+                                  Variant="Variant.Outlined"
+                                  Required="true"
+                                  For="@(() => cultivoModel.IdVariedadTomate)"
+                                  HelperText="Seleccione la variedad de tomate">
+                            @if (variedades != null)
+                            {
+                                @foreach (var variedad in variedades)
+                                {
+                                    <MudSelectItem Value="variedad.Id">
+                                        @variedad.Nombre
+                                    </MudSelectItem>
+                                }
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    
+                    <MudItem xs="12" md="6">
+                        <MudNumericField @bind-Value="cultivoModel.CantidadPlantas"
+                                        Label="Cantidad de Plantas"
+                                        Variant="Variant.Outlined"
+                                        Required="true"
+                                        For="@(() => cultivoModel.CantidadPlantas)"
+                                        Min="1"
+                                        HelperText="Número total de plantas en el cultivo" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudSelect T="int" @bind-Value="cultivoModel.IdEtapa"
+                                  Label="Etapa del Cultivo"
+                                  Variant="Variant.Outlined"
+                                  Required="true"
+                                  For="@(() => cultivoModel.IdEtapa)"
+                                  HelperText="Seleccione la etapa del cultivo">
+                            @if (etapas != null)
+                            {
+                                @foreach (var etapa in etapas)
+                                {
+                                    <MudSelectItem Value="etapa.Id">
+                                        @etapa.Nombre
+                                    </MudSelectItem>
+                                }
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    
+                    <MudItem xs="12" md="6">
+                        <MudNumericField @bind-Value="cultivoModel.Latitud"
+                                        Label="Latitud"
+                                        Variant="Variant.Outlined"
+                                        Required="true"
+                                        For="@(() => cultivoModel.Latitud)"
+                                        Format="F6"
+                                        HelperText="Coordenada de latitud (ej: 4.570868)" />
+                    </MudItem>
+                    
+                    <MudItem xs="12" md="6">
+                        <MudNumericField @bind-Value="cultivoModel.Longitud"
+                                        Label="Longitud"
+                                        Variant="Variant.Outlined"
+                                        Required="true"
+                                        For="@(() => cultivoModel.Longitud)"
+                                        Format="F6"
+                                        HelperText="Coordenada de longitud (ej: -74.297333)" />
+                    </MudItem>
+                </MudGrid>
+
+                <MudCardActions Class="mt-4">
+                    <MudButton ButtonType="ButtonType.Submit"
+                              Variant="Variant.Filled"
+                              Color="Color.Primary"
+                              StartIcon="@Icons.Material.Filled.Save"
+                              Disabled="@_processing">
+                        @if (_processing)
+                        {
+                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true"/>
+                            <MudText Class="ms-2">Guardando...</MudText>
+                        }
+                        else
+                        {
+                            <MudText>Guardar</MudText>
+                        }
+                    </MudButton>
+                    
+                    <MudButton Variant="Variant.Text"
+                              Color="Color.Secondary"
+                              StartIcon="@Icons.Material.Filled.Cancel"
+                              OnClick="@(() => Navigation.NavigateTo("/cultivos"))"
+                              Disabled="@_processing">
+                        Cancelar
+                    </MudButton>
+                </MudCardActions>
+            </EditForm>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    private CreateCultivoModel cultivoModel = new();
+    private bool _processing = false;
+    private IEnumerable<Agronomo>? agronomos;
+    private IEnumerable<VariedadTomate>? variedades;
+    private IEnumerable<Etapa>? etapas;
+
+    private List<BreadcrumbItem> _items = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Cultivos", href: "/cultivos"),
+        new BreadcrumbItem("Crear", href: null, disabled: true)
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        try
+        {
+            agronomos = await Context.Agronomos.ToListAsync();
+            variedades = await Context.VariedadTomates.ToListAsync();
+            etapas = await Context.Etapas.ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar datos: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        _processing = true;
+
+        try
+        {
+            var cultivo = new Cultivo
+            {
+                IdAgronomo = cultivoModel.IdAgronomo,
+                IdVariedadTomate = cultivoModel.IdVariedadTomate,
+                CantidadPlantas = cultivoModel.CantidadPlantas,
+                IdEtapa = cultivoModel.IdEtapa,
+                Latitud = cultivoModel.Latitud,
+                Longitud = cultivoModel.Longitud,
+                FechaCommit = DateTime.Now
+            };
+
+            Context.Cultivos.Add(cultivo);
+            await Context.SaveChangesAsync();
+            
+            Snackbar.Add("Cultivo creado exitosamente", Severity.Success);
+            Navigation.NavigateTo("/cultivos");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al crear cultivo: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+
+    public class CreateCultivoModel
+    {
+        [Required(ErrorMessage = "El agrónomo es requerido")]
+        [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un agrónomo válido")]
+        public int IdAgronomo { get; set; }
+
+        [Required(ErrorMessage = "La variedad de tomate es requerida")]
+        [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar una variedad válida")]
+        public int IdVariedadTomate { get; set; }
+
+        [Required(ErrorMessage = "La cantidad de plantas es requerida")]
+        [Range(1, int.MaxValue, ErrorMessage = "La cantidad de plantas debe ser mayor a 0")]
+        public int CantidadPlantas { get; set; }
+
+        [Required(ErrorMessage = "La etapa del cultivo es requerida")]
+        [Range(1, int.MaxValue, ErrorMessage = "La etapa debe ser mayor a 0")]
+        public int IdEtapa { get; set; }
+
+        [Required(ErrorMessage = "La latitud es requerida")]
+        [Range(-90, 90, ErrorMessage = "La latitud debe estar entre -90 y 90")]
+        public double Latitud { get; set; }
+
+        [Required(ErrorMessage = "La longitud es requerida")]
+        [Range(-180, 180, ErrorMessage = "La longitud debe estar entre -180 y 180")]
+        public double Longitud { get; set; }
+    }
+}

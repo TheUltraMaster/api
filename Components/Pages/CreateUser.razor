@@ -1,0 +1,148 @@
+@page "/users/create"
+@using Proyecto.Models
+@using Proyecto.Services
+@using System.ComponentModel.DataAnnotations
+@inject IUserService UserService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Crear Usuario</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-4">
+    <MudBreadcrumbs Items="_items" Class="mb-4"></MudBreadcrumbs>
+    
+    <MudText Typo="Typo.h4" Class="mb-4">Crear Nuevo Usuario</MudText>
+
+    <MudCard>
+        <MudCardContent>
+            <EditForm Model="@userModel" OnValidSubmit="@HandleValidSubmit">
+                <DataAnnotationsValidator />
+                
+                <MudGrid>
+                    <MudItem xs="12">
+                        <MudTextField @bind-Value="userModel.Username"
+                                     Label="Nombre de Usuario"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     For="@(() => userModel.Username)"
+                                     HelperText="Ingrese un nombre de usuario único" />
+                    </MudItem>
+                    
+                    <MudItem xs="12">
+                        <MudTextField @bind-Value="userModel.Password"
+                                     Label="Contraseña"
+                                     Variant="Variant.Outlined"
+                                     InputType="InputType.Password"
+                                     Required="true"
+                                     For="@(() => userModel.Password)"
+                                     HelperText="Mínimo 6 caracteres" />
+                    </MudItem>
+                    
+                    <MudItem xs="12">
+                        <MudTextField @bind-Value="userModel.ConfirmPassword"
+                                     Label="Confirmar Contraseña"
+                                     Variant="Variant.Outlined"
+                                     InputType="InputType.Password"
+                                     Required="true"
+                                     For="@(() => userModel.ConfirmPassword)" />
+                    </MudItem>
+                    
+                    <MudItem xs="12">
+                        <MudCheckBox T="bool" @bind-Checked="userModel.IsAdmin"
+                                    Label="¿Es administrador?"
+                                    Color="Color.Primary" />
+                    </MudItem>
+                </MudGrid>
+
+                <MudCardActions Class="mt-4">
+                    <MudButton ButtonType="ButtonType.Submit"
+                              Variant="Variant.Filled"
+                              Color="Color.Primary"
+                              StartIcon="@Icons.Material.Filled.Save"
+                              Disabled="@_processing">
+                        @if (_processing)
+                        {
+                            <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true"/>
+                            <MudText Class="ms-2">Guardando...</MudText>
+                        }
+                        else
+                        {
+                            <MudText>Guardar</MudText>
+                        }
+                    </MudButton>
+                    
+                    <MudButton Variant="Variant.Text"
+                              Color="Color.Secondary"
+                              StartIcon="@Icons.Material.Filled.Cancel"
+                              OnClick="@(() => Navigation.NavigateTo("/users"))"
+                              Disabled="@_processing">
+                        Cancelar
+                    </MudButton>
+                </MudCardActions>
+            </EditForm>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    private CreateUserModel userModel = new();
+    private bool _processing = false;
+
+    private List<BreadcrumbItem> _items = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem("Usuarios", href: "/users"),
+        new BreadcrumbItem("Crear", href: null, disabled: true)
+    };
+
+    private async Task HandleValidSubmit()
+    {
+        _processing = true;
+
+        try
+        {
+            if (await UserService.UsernameExistsAsync(userModel.Username))
+            {
+                Snackbar.Add("El nombre de usuario ya existe", Severity.Error);
+                _processing = false;
+                return;
+            }
+
+            var usuario = new Usuario
+            {
+                Username = userModel.Username,
+                Password = userModel.Password,
+                Isadmin = userModel.IsAdmin
+            };
+
+            await UserService.CreateUserAsync(usuario);
+            Snackbar.Add("Usuario creado exitosamente", Severity.Success);
+            Navigation.NavigateTo("/users");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al crear usuario: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+
+    public class CreateUserModel
+    {
+        [Required(ErrorMessage = "El nombre de usuario es requerido")]
+        [StringLength(50, ErrorMessage = "El nombre de usuario no puede exceder 50 caracteres")]
+        public string Username { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "La contraseña es requerida")]
+        [MinLength(6, ErrorMessage = "La contraseña debe tener al menos 6 caracteres")]
+        [StringLength(50, ErrorMessage = "La contraseña no puede exceder 50 caracteres")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Debe confirmar la contraseña")]
+        [Compare(nameof(Password), ErrorMessage = "Las contraseñas no coinciden")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+
+        public bool IsAdmin { get; set; } = false;
+    }
+}
