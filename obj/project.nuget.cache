@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "kpJudDbpm9o=",
+  "dgSpecHash": "4kU+f4KQCgo=",
   "success": true,
   "projectFilePath": "/home/israel/Escritorio/BackPG/Proyecto/Proyecto.csproj",
   "expectedPackageFiles": [
@@ -58,6 +58,7 @@
     "/home/israel/.nuget/packages/minio/6.0.5/minio.6.0.5.nupkg.sha512",
     "/home/israel/.nuget/packages/mono.texttemplating/3.0.0/mono.texttemplating.3.0.0.nupkg.sha512",
     "/home/israel/.nuget/packages/mudblazor/8.12.0/mudblazor.8.12.0.nupkg.sha512",
+    "/home/israel/.nuget/packages/mudblazor.thememanager/2.0.0/mudblazor.thememanager.2.0.0.nupkg.sha512",
     "/home/israel/.nuget/packages/mysql.data/9.4.0/mysql.data.9.4.0.nupkg.sha512",
     "/home/israel/.nuget/packages/mysql.entityframeworkcore/9.0.6/mysql.entityframeworkcore.9.0.6.nupkg.sha512",
     "/home/israel/.nuget/packages/netstandard.library/1.6.1/netstandard.library.1.6.1.nupkg.sha512",
@@ -158,5 +159,18 @@
     "/home/israel/.nuget/packages/xlparser/1.5.2/xlparser.1.5.2.nupkg.sha512",
     "/home/israel/.nuget/packages/zstdsharp.port/0.8.5/zstdsharp.port.0.8.5.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1603",
+      "level": "Warning",
+      "message": "Proyecto depende de MudBlazor.ThemeManager (>= 1.1.9), pero no se encontró MudBlazor.ThemeManager 1.1.9. MudBlazor.ThemeManager 2.0.0 se resolvió en su lugar.",
+      "projectPath": "/home/israel/Escritorio/BackPG/Proyecto/Proyecto.csproj",
+      "warningLevel": 1,
+      "filePath": "/home/israel/Escritorio/BackPG/Proyecto/Proyecto.csproj",
+      "libraryId": "MudBlazor.ThemeManager",
+      "targetGraphs": [
+        "net9.0"
+      ]
+    }
+  ]
 }

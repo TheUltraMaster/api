@@ -19,6 +19,7 @@
     </PackageReference>
     <PackageReference Include="Minio" Version="6.0.5" />
     <PackageReference Include="MudBlazor" Version="8.*" />
+    <PackageReference Include="MudBlazor.ThemeManager" Version="1.1.9" />
     <PackageReference Include="MySql.EntityFrameworkCore" Version="9.0.6" />
     <PackageReference Include="Riok.Mapperly" Version="4.2.1" />
   </ItemGroup>

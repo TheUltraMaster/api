@@ -75,6 +75,10 @@
               "target": "Package",
               "version": "[8.*, )"
             },
+            "MudBlazor.ThemeManager": {
+              "target": "Package",
+              "version": "[1.1.9, )"
+            },
             "MySql.EntityFrameworkCore": {
               "target": "Package",
               "version": "[9.0.6, )"

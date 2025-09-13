@@ -1,0 +1,163 @@
+@page "/tratamientos/create"
+@using Microsoft.AspNetCore.Authorization
+@using Proyecto.Models
+@using Proyecto.Services
+@inject ITreatmentService TreatmentService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+@attribute [Authorize]
+
+<PageTitle>Crear Tratamiento</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-4">
+    <MudCard>
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h5">Crear Nuevo Tratamiento</MudText>
+            </CardHeaderContent>
+            <CardHeaderActions>
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.ArrowBack"
+                           OnClick="NavigateBack">
+                    Volver
+                </MudButton>
+            </CardHeaderActions>
+        </MudCardHeader>
+        <MudCardContent>
+            <EditForm Model="tratamiento" OnValidSubmit="HandleValidSubmit">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <MudTextField Label="Nombre"
+                              @bind-Value="tratamiento.Nombre"
+                              For="@(() => tratamiento.Nombre)"
+                              Required="true"
+                              MaxLength="50"
+                              Class="mb-4" />
+
+                <MudTextField Label="Descripción"
+                              @bind-Value="tratamiento.Descripcion"
+                              For="@(() => tratamiento.Descripcion)"
+                              Lines="3"
+                              Class="mb-4" />
+
+                <MudNumericField Label="Cantidad por Planta"
+                                @bind-Value="tratamiento.CantidadPorPlanta"
+                                For="@(() => tratamiento.CantidadPorPlanta)"
+                                Min="0"
+                                Step="0.1M"
+                                Class="mb-4" />
+
+                <MudSelect Label="Etapa"
+                           @bind-Value="tratamiento.IdEtapa"
+                           For="@(() => tratamiento.IdEtapa)"
+                           Required="true"
+                           Class="mb-4">
+                    @if (etapas != null)
+                    {
+                        @foreach (var etapa in etapas)
+                        {
+                            <MudSelectItem Value="@etapa.Id">@etapa.Nombre</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+
+                <MudSelect Label="Enfermedad"
+                           @bind-Value="tratamiento.IdEnfermedad"
+                           For="@(() => tratamiento.IdEnfermedad)"
+                           Required="true"
+                           Class="mb-4">
+                    @if (enfermedades != null)
+                    {
+                        @foreach (var enfermedad in enfermedades)
+                        {
+                            <MudSelectItem Value="@enfermedad.Id">@enfermedad.Nombre</MudSelectItem>
+                        }
+                    }
+                </MudSelect>
+
+                <div class="d-flex justify-end gap-4 mt-6">
+                    <MudButton Variant="Variant.Outlined"
+                               Color="Color.Default"
+                               OnClick="NavigateBack">
+                        Cancelar
+                    </MudButton>
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Save"
+                               Disabled="@isSubmitting">
+                        @if (isSubmitting)
+                        {
+                            <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                            <span class="ms-2">Guardando...</span>
+                        }
+                        else
+                        {
+                            <span>Guardar</span>
+                        }
+                    </MudButton>
+                </div>
+            </EditForm>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    private Tratamiento tratamiento = new();
+    private IEnumerable<Etapa>? etapas;
+    private IEnumerable<Enfermedad>? enfermedades;
+    private bool isSubmitting = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDropdownData();
+    }
+
+    private async Task LoadDropdownData()
+    {
+        try
+        {
+            etapas = await TreatmentService.GetAllEtapasAsync();
+            enfermedades = await TreatmentService.GetAllEnfermedadesAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar datos: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (isSubmitting) return;
+
+        isSubmitting = true;
+        try
+        {
+            var nameExists = await TreatmentService.TreatmentNameExistsAsync(tratamiento.Nombre);
+            if (nameExists)
+            {
+                Snackbar.Add("Ya existe un tratamiento con ese nombre", Severity.Warning);
+                return;
+            }
+
+            await TreatmentService.CreateTreatmentAsync(tratamiento);
+            Snackbar.Add("Tratamiento creado exitosamente", Severity.Success);
+            NavigateBack();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al crear tratamiento: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void NavigateBack()
+    {
+        Navigation.NavigateTo("/tratamientos");
+    }
+}

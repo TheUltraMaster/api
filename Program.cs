@@ -20,6 +20,8 @@ builder.Services.AddScoped<Bycript.IBCryptService, Bycript.BCryptService>();
 builder.Services.AddScoped<IUserService, UserService>();
 // Add Export service
 builder.Services.AddScoped<IExportService, ExportService>();
+// Add Treatment service
+builder.Services.AddScoped<ITreatmentService, TreatmentService>();
 // Add HttpClient service
 builder.Services.AddHttpClient();
 // Add services to the container.
@@ -71,12 +73,13 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 
+
+
 app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
-
 
 
 

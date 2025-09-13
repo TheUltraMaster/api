@@ -1,0 +1,120 @@
+@page "/tratamientos"
+@using Microsoft.AspNetCore.Authorization
+@using Proyecto.Models
+@using Proyecto.Services
+@inject ITreatmentService TreatmentService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+@attribute [Authorize]
+
+<PageTitle>Tratamientos</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudText Typo="Typo.h4" Class="mb-4">Gestión de Tratamientos</MudText>
+
+    <MudButton Variant="Variant.Filled"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Add"
+               OnClick="NavigateToCreate"
+               Class="mb-4">
+        Crear Tratamiento
+    </MudButton>
+
+    <MudCard>
+        <MudCardContent>
+            @if (tratamientos == null)
+            {
+                <MudProgressCircular Indeterminate="true" />
+                <MudText>Cargando tratamientos...</MudText>
+            }
+            else
+            {
+                <MudDataGrid Items="@tratamientos"
+                            Filterable="true"
+                            SortMode="@SortMode.Multiple"
+                            Striped="true"
+                            Bordered="true"
+                            Dense="true">
+                    <Columns>
+                        <PropertyColumn Property="x => x.Id" Title="ID" />
+                        <PropertyColumn Property="x => x.Nombre" Title="Nombre" />
+                        <PropertyColumn Property="x => x.Descripcion" Title="Descripción" />
+                        <PropertyColumn Property="x => x.CantidadPorPlanta" Title="Cantidad por Planta" />
+                        <PropertyColumn Property="x => x.IdEtapaNavigation.Nombre" Title="Etapa" />
+                        <PropertyColumn Property="x => x.IdEnfermedadNavigation.Nombre" Title="Enfermedad" />
+                        <TemplateColumn Title="Acciones" Sortable="false">
+                            <CellTemplate>
+                                <MudButton Variant="Variant.Text"
+                                          Color="Color.Primary"
+                                          Size="Size.Small"
+                                          StartIcon="@Icons.Material.Filled.Edit"
+                                          OnClick="@(() => NavigateToEdit(context.Item.Id))">
+                                    Editar
+                                </MudButton>
+                                <MudButton Variant="Variant.Text"
+                                          Color="Color.Error"
+                                          Size="Size.Small"
+                                          StartIcon="@Icons.Material.Filled.Delete"
+                                          OnClick="@(() => DeleteTratamiento(context.Item))">
+                                    Eliminar
+                                </MudButton>
+                            </CellTemplate>
+                        </TemplateColumn>
+                    </Columns>
+                </MudDataGrid>
+            }
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    private IEnumerable<Tratamiento>? tratamientos;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTratamientos();
+    }
+
+    private async Task LoadTratamientos()
+    {
+        try
+        {
+            tratamientos = await TreatmentService.GetAllTreatmentsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al cargar tratamientos: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private void NavigateToCreate()
+    {
+        Navigation.NavigateTo("/tratamientos/create");
+    }
+
+    private void NavigateToEdit(int id)
+    {
+        Navigation.NavigateTo($"/tratamientos/edit/{id}");
+    }
+
+    private async Task DeleteTratamiento(Tratamiento tratamiento)
+    {
+        try
+        {
+            var success = await TreatmentService.DeleteTreatmentAsync(tratamiento.Id);
+            if (success)
+            {
+                await LoadTratamientos();
+                Snackbar.Add("Tratamiento eliminado exitosamente", Severity.Success);
+            }
+            else
+            {
+                Snackbar.Add("Error al eliminar el tratamiento", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error al eliminar tratamiento: {ex.Message}", Severity.Error);
+        }
+    }
+}

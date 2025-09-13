@@ -1056,6 +1056,25 @@
           "buildMultiTargeting/MudBlazor.props": {}
         }
       },
+      "MudBlazor.ThemeManager/2.0.0": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.AspNetCore.Components": "8.0.6",
+          "MudBlazor": "7.0.0"
+        },
+        "compile": {
+          "lib/net8.0/MudBlazor.ThemeManager.dll": {}
+        },
+        "runtime": {
+          "lib/net8.0/MudBlazor.ThemeManager.dll": {}
+        },
+        "build": {
+          "buildTransitive/MudBlazor.ThemeManager.props": {}
+        },
+        "buildMultiTargeting": {
+          "buildMultiTargeting/MudBlazor.ThemeManager.props": {}
+        }
+      },
       "MySql.Data/9.4.0": {
         "type": "package",
         "dependencies": {
@@ -4822,6 +4841,26 @@
         "mudblazor.nuspec",
         "staticwebassets/MudBlazor.min.css",
         "staticwebassets/MudBlazor.min.js"
+      ]
+    },
+    "MudBlazor.ThemeManager/2.0.0": {
+      "sha512": "sCNRfRMy1QjzZOrbUNFlRxnvPgOtPlcM5Bc3UwMxrN9tCojr2CerDWZeT/bIMnJQs7fu57FsUY48rBkIcjYdtw==",
+      "type": "package",
+      "path": "mudblazor.thememanager/2.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Nuget.png",
+        "README.md",
+        "build/Microsoft.AspNetCore.StaticWebAssets.props",
+        "build/MudBlazor.ThemeManager.props",
+        "buildMultiTargeting/MudBlazor.ThemeManager.props",
+        "buildTransitive/MudBlazor.ThemeManager.props",
+        "lib/net7.0/MudBlazor.ThemeManager.dll",
+        "lib/net8.0/MudBlazor.ThemeManager.dll",
+        "mudblazor.thememanager.2.0.0.nupkg.sha512",
+        "mudblazor.thememanager.nuspec",
+        "staticwebassets/MudBlazorThemeManager.css"
       ]
     },
     "MySql.Data/9.4.0": {
@@ -8870,6 +8909,7 @@
       "Microsoft.EntityFrameworkCore.Tools >= 9.0.9",
       "Minio >= 6.0.5",
       "MudBlazor >= 8.*",
+      "MudBlazor.ThemeManager >= 1.1.9",
       "MySql.EntityFrameworkCore >= 9.0.6",
       "Riok.Mapperly >= 4.2.1",
       "dotenv.net >= 4.0.0"
@@ -8949,6 +8989,10 @@
             "target": "Package",
             "version": "[8.*, )"
           },
+          "MudBlazor.ThemeManager": {
+            "target": "Package",
+            "version": "[1.1.9, )"
+          },
           "MySql.EntityFrameworkCore": {
             "target": "Package",
             "version": "[9.0.6, )"
@@ -8984,5 +9028,17 @@
         "runtimeIdentifierGraphPath": "/home/israel/.dotnet/sdk/9.0.303/PortableRuntimeIdentifierGraph.json"
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "NU1603",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Proyecto depende de MudBlazor.ThemeManager (>= 1.1.9), pero no se encontró MudBlazor.ThemeManager 1.1.9. MudBlazor.ThemeManager 2.0.0 se resolvió en su lugar.",
+      "libraryId": "MudBlazor.ThemeManager",
+      "targetGraphs": [
+        "net9.0"
+      ]
+    }
+  ]
 }

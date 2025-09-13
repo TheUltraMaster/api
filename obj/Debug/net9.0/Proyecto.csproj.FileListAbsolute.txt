@@ -169,3 +169,5 @@
 /home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/SixLabors.Fonts.dll
 /home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/System.IO.Packaging.dll
 /home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/XLParser.dll
+/home/israel/Escritorio/BackPG/Proyecto/bin/Debug/net9.0/MudBlazor.ThemeManager.dll
+/home/israel/Escritorio/BackPG/Proyecto/obj/Debug/net9.0/compressed/dzrvjopq7v-9850lpnkly.gz

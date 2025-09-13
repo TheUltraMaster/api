@@ -15,6 +15,7 @@
           "Microsoft.EntityFrameworkCore.Tools": "9.0.9",
           "Minio": "6.0.5",
           "MudBlazor": "8.12.0",
+          "MudBlazor.ThemeManager": "2.0.0",
           "MySql.EntityFrameworkCore": "9.0.6",
           "Riok.Mapperly": "4.2.1",
           "dotenv.net": "4.0.0"
@@ -764,6 +765,18 @@
           "lib/net9.0/MudBlazor.dll": {
             "assemblyVersion": "8.12.0.0",
             "fileVersion": "8.12.0.0"
+          }
+        }
+      },
+      "MudBlazor.ThemeManager/2.0.0": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Components": "9.0.1",
+          "MudBlazor": "8.12.0"
+        },
+        "runtime": {
+          "lib/net8.0/MudBlazor.ThemeManager.dll": {
+            "assemblyVersion": "2.0.0.0",
+            "fileVersion": "2.0.0.1"
           }
         }
       },
@@ -2051,6 +2064,13 @@
       "sha512": "sha512-ZwgHPt2DwiQoFeP8jxPzNEsUmJF17ljtospVH+uMUKUKpklz6jEkdE5vNs7PnHaPH9HEbpFEQgJw8QPlnFZjsQ==",
       "path": "mudblazor/8.12.0",
       "hashPath": "mudblazor.8.12.0.nupkg.sha512"
+    },
+    "MudBlazor.ThemeManager/2.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-sCNRfRMy1QjzZOrbUNFlRxnvPgOtPlcM5Bc3UwMxrN9tCojr2CerDWZeT/bIMnJQs7fu57FsUY48rBkIcjYdtw==",
+      "path": "mudblazor.thememanager/2.0.0",
+      "hashPath": "mudblazor.thememanager.2.0.0.nupkg.sha512"
     },
     "MySql.Data/9.4.0": {
       "type": "package",
