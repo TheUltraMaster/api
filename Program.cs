@@ -52,7 +52,7 @@ builder.Services.AddHttpContextAccessor();
 
 
 string direccion = "138.197.199.155";
-int puerto = 9000;
+int puerto = 56;
 bool ssl = false;
 
 builder.Services.AddMinio(configureClient => configureClient
