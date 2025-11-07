@@ -51,7 +51,7 @@ builder.Services.AddHttpContextAccessor();
 
 
 
-string direccion = "138.197.199.155";
+string direccion = "157.245.178.204";
 int puerto = 56;
 bool ssl = false;
 
